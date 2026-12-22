@@ -20,7 +20,7 @@ def seed():
 
     # 1. Admin User
     admin_user, created = User.objects.get_or_create(username='admin', defaults={'email': 'admin@securevault.local', 'is_staff': True, 'is_superuser': True})
-    admin_user.set_password('admin')
+    admin_user.set_password('admin123')
     admin_user.save()
     admin_profile, _ = UserProfile.objects.get_or_create(user=admin_user)
     admin_profile.role = UserProfile.ROLE_ADMIN
@@ -28,7 +28,7 @@ def seed():
         admin_profile.totp_secret = generate_totp_secret()
         admin_profile.is_totp_enabled = True
     admin_profile.save()
-    print(f"Admin User: 'admin' / 'admin' (TOTP Secret: {admin_profile.totp_secret})")
+    print(f"Admin User: 'admin' / 'admin123' (TOTP Secret: {admin_profile.totp_secret})")
 
     # 2. Sender User
     sender_user, created = User.objects.get_or_create(username='sender', defaults={'email': 'alice@organization.com'})
