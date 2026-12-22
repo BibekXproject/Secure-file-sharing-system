@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Incident Reports | Admin Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">Security Incident Reports</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Inspect payloads reported by receivers for suspected malware, phishing, or policy violations. Block compromised payloads or dismiss false alarms.
+        </p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Reported File</th>
+                    <th>Reported By</th>
+                    <th>Classification</th>
+                    <th>Details</th>
+                    <th>Report Date</th>
+                    <th>Status</th>
+                    <th>Resolution Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td class="mono" style="font-size: 0.8rem; color: var(--text-dim);">#{{ report.id }}</td>
+                        <td>
+                            <div style="font-weight: 600; color: #ffffff;">{{ report.file.original_name }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Sender: {{ report.file.sender.username }}</div>
+                        </td>
+                        <td>
+                            <span class="user-badge role-receiver">{{ report.reported_by.username }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-blocked">{{ report.get_reason_display }}</span>
+                        </td>
+                        <td style="font-size: 0.85rem; max-width: 250px;">
+                            {{ report.details }}
+                            {% if report.admin_notes %}
+                                <div style="margin-top: 0.35rem; font-size: 0.75rem; color: var(--accent-cyan);">
+                                    <strong>Admin Note:</strong> {{ report.admin_notes }}
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if report.status == 'pending' %}
+                                <span class="status-badge status-pending">Pending Review</span>
+                            {% elif report.status == 'blocked' %}
+                                <span class="status-badge status-blocked">File Blocked</span>
+                            {% else %}
+                                <span class="status-badge status-active">Dismissed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if report.status == 'pending' %}
+                                <form method="post" action="{% url 'admin_resolve_report' report_id=report.id %}" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action" value="block" class="btn btn-danger btn-sm">Block File</button>
+                                    <button type="submit" name="action" value="dismiss" class="btn btn-secondary btn-sm">Dismiss</button>
+                                </form>
+                            {% else %}
+                                <span style="font-size: 0.8rem; color: var(--text-dim);">Resolved</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            No security reports filed. System is clean.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

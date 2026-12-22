@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Encrypted File | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 1.5rem auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <h1 style="font-size: 1.6rem; display: flex; align-items: center; gap: 0.75rem;">
+            <span>Cryptographic Access Gateway</span>
+            {% if share.can_download %}
+                <span class="status-badge status-active">Access Rights Verified</span>
+            {% else %}
+                <span class="status-badge status-pending">Restricted</span>
+            {% endif %}
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            You have received an encrypted payload secured via AES-256-GCM. Below are the verified metadata and access rights.
+        </p>
+    </div>
+
+    <!-- File Information Card -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>{{ file.original_name }}</span>
+            </h3>
+            <span class="user-badge role-sender">Sender: {{ file.sender.username }}</span>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+                <div>
+                    <div class="form-label" style="color: var(--text-muted);">Payload Size</div>
+                    <div style="font-size: 1.1rem; font-weight: 600;">{{ file.formatted_size }}</div>
+                </div>
+
+                <div>
+                    <div class="form-label" style="color: var(--text-muted);">Access Permission</div>
+                    <div>
+                        <span class="status-badge" style="background: rgba(2, 132, 199, 0.15); border: 1px solid rgba(2, 132, 199, 0.3); color: #38bdf8;">
+                            {{ share.get_permission_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-label" style="color: var(--text-muted);">Time Remaining</div>
+                    <div style="font-size: 1.1rem; font-weight: 600;">
+                        {% if share.is_expired %}
+                            <span style="color: #fb7185;">Expired</span>
+                        {% else %}
+                            <span data-expires-at="{{ share.expires_at|date:'c' }}" style="color: #34d399;">
+                                {{ share.time_remaining_display }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="form-help">Expires: {{ share.expires_at|date:"Y-m-d H:i" }} UTC</div>
+                </div>
+
+                <div>
+                    <div class="form-label" style="color: var(--text-muted);">Download Statistics</div>
+                    <div style="font-size: 1.1rem; font-weight: 600;">
+                        {{ share.download_count }}
+                        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 400;">
+                            {% if share.max_downloads > 0 %}/ {{ share.max_downloads }} max{% else %}(unlimited until expiry){% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cryptographic Verification Details -->
+            <div style="background-color: var(--bg-input); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+                <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.4rem; font-weight: 600;">
+                    SHA-256 Integrity Fingerprint
+                </div>
+                <div class="mono" style="font-size: 0.8rem; color: #38bdf8; word-break: break-all;">
+                    {{ file.sha256_hash }}
+                </div>
+                <div class="form-help" style="margin-top: 0.4rem;">
+                    Decryption engine computes this hash dynamically upon download. Any tampering will abort delivery.
+                </div>
+            </div>
+
+            <!-- Download and Action Buttons -->
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                {% if share.can_download %}
+                    <a href="{% url 'download_file' token=share.share_token %}" class="btn btn-primary btn-lg" style="flex: 2; background-color: var(--accent-teal); border-color: var(--accent-teal);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Decrypt and Download File</span>
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg" style="flex: 2; opacity: 0.6; cursor: not-allowed;" disabled>
+                        {% if share.permission == 'view' %}
+                            View-Only Access (Download Prohibited)
+                        {% elif share.is_expired %}
+                            File Access Expired
+                        {% else %}
+                            Download Limit Exceeded
+                        {% endif %}
+                    </button>
+                {% endif %}
+
+                <button onclick="openModal('report-modal')" class="btn btn-outline-danger btn-lg" style="flex: 1;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>Report / Block</span>
+                </button>
+            </div>
+        </div>
+        <div class="card-footer" style="font-size: 0.8rem; color: var(--text-dim); justify-content: space-between;">
+            <span>Cryptographic Algorithm: AES-256-GCM</span>
+            <span>Authentication Tag Verification: Mandatory</span>
+        </div>
+    </div>
+</div>
+
+<!-- Report / Block Modal -->
+<div class="modal-backdrop" id="report-modal" style="display: none;">
+    <div class="modal-content">
+        <div class="card-header" style="background-color: rgba(225, 29, 72, 0.08);">
+            <h3 class="card-title" style="color: #fb7185;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>Report Suspicious File</span>
+            </h3>
+            <button type="button" onclick="closeModal('report-modal')" class="btn btn-secondary btn-sm" style="padding: 0.3rem 0.45rem;" aria-label="Close modal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <form method="post" action="{% url 'report_file' token=share.share_token %}">
+            {% csrf_token %}
+            <div class="card-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    If this file contains malicious code, phishing, or policy violations, report it immediately. System administrators will be alerted.
+                </p>
+
+                <div class="form-group">
+                    <label class="form-label">Reason for Security Report</label>
+                    {{ report_form.reason }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Details / Observations</label>
+                    {{ report_form.details }}
+                </div>
+            </div>
+            <div class="card-footer" style="justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" onclick="closeModal('report-modal')" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit Report to Admin</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

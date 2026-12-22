@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Blocked | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 3rem auto;">
+    <div class="card" style="border-top: 3px solid var(--accent-rose);">
+        <div class="card-header" style="background-color: rgba(225, 29, 72, 0.08);">
+            <h2 class="card-title" style="color: #fb7185;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                </svg>
+                <span>File Access Prohibited</span>
+            </h2>
+        </div>
+        <div class="card-body">
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem;">This file has been blocked by Security Administration</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Target Payload: <strong style="color: var(--text-main);">{{ file.original_name }}</strong>
+            </p>
+            <div style="background-color: rgba(225, 29, 72, 0.1); border: 1px solid rgba(225, 29, 72, 0.3); border-radius: 4px; padding: 0.85rem; font-size: 0.85rem; color: #fda4af; margin-bottom: 1.5rem;">
+                <strong>Reason:</strong> {{ reason }}
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem;">
+                Decryption keys for flagged or malicious files are quarantined by the system. If you believe this is an error, contact your system administrator.
+            </p>
+            <a href="{% url 'home' %}" class="btn btn-secondary btn-block">Return to Security Gateway</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

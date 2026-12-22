@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Cryptographic Files Registry | Admin Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">Master Cryptographic File Registry</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Inspect all AES-256 encrypted payloads, moderate flagged files, and enforce security policies.
+        </p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Payload Name</th>
+                    <th>Sender</th>
+                    <th>Size</th>
+                    <th>Encryption</th>
+                    <th>Uploaded</th>
+                    <th>Time Remaining</th>
+                    <th>Integrity Hash (SHA-256)</th>
+                    <th>State</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: #ffffff;">{{ file.original_name }}</div>
+                            <div class="mono" style="font-size: 0.75rem; color: var(--text-dim);">ID: {{ file.id|stringformat:"s"|slice:":8" }}...</div>
+                        </td>
+                        <td>
+                            <span class="user-badge role-sender">{{ file.sender.username }}</span>
+                        </td>
+                        <td>{{ file.formatted_size }}</td>
+                        <td><span class="mono" style="font-size: 0.8rem; color: var(--accent-cyan);">{{ file.encryption_algorithm }}</span></td>
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ file.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if file.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active" data-expires-at="{{ file.expires_at|date:'c' }}">
+                                    {{ file.time_remaining_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="mono" style="font-size: 0.75rem; color: var(--text-dim);" title="{{ file.sha256_hash }}">
+                                {{ file.sha256_hash|slice:":10" }}...
+                            </span>
+                        </td>
+                        <td>
+                            {% if file.is_blocked %}
+                                <span class="status-badge status-blocked">Blocked</span>
+                            {% elif file.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.4rem;">
+                                <form method="post" action="{% url 'admin_toggle_file_block' file_id=file.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    {% if file.is_blocked %}
+                                        <button type="submit" class="btn btn-success btn-sm">Unblock</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Block</button>
+                                    {% endif %}
+                                </form>
+                                <form method="post" action="{% url 'admin_delete_file' file_id=file.id %}" onsubmit="return confirm('Permanently delete this file?');" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">No files stored in vault.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Security Portal | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <span class="user-badge role-admin">2FA Authenticated</span>
+            <span style="color: var(--text-dim); font-size: 0.85rem;">Google Authenticator Session Active</span>
+        </div>
+        <h1 style="font-size: 1.6rem;">System Security Administration</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Central management console for cryptographic files, user role policies, pending security reports, and complete audit trail logs.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{% url 'admin_users' %}" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>User Roles</span>
+        </a>
+        <a href="{% url 'admin_files' %}" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Manage All Files</span>
+        </a>
+        <a href="{% url 'admin_reports' %}" class="btn btn-outline-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Security Reports ({{ pending_reports_count }})</span>
+        </a>
+        <a href="{% url 'admin_audit_logs' %}" class="btn btn-primary">
+            <span>System Audit Trail</span>
+        </a>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Total Accounts ({{ senders_count }} S / {{ receivers_count }} R)</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_files }}</div>
+            <div class="stat-label">AES-256 Vault Files</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ pending_reports_count }}</div>
+            <div class="stat-label">Pending Security Reports</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">{{ blocked_files_count }}</div>
+            <div class="stat-label">Blocked Files</div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Security Reports Box -->
+{% if recent_reports %}
+    <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent-rose);">
+        <div class="card-header" style="background-color: rgba(225, 29, 72, 0.08);">
+            <h3 class="card-title" style="color: #fb7185;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                </svg>
+                <span>Pending Security Reports Requiring Action</span>
+            </h3>
+            <a href="{% url 'admin_reports' %}" class="btn btn-outline-danger btn-sm">All Reports</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Target File</th>
+                        <th>Reported By</th>
+                        <th>Reason</th>
+                        <th>Details</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in recent_reports %}
+                        <tr>
+                            <td><strong>{{ report.file.original_name }}</strong></td>
+                            <td>{{ report.reported_by.username }}</td>
+                            <td><span class="status-badge status-blocked">{{ report.get_reason_display }}</span></td>
+                            <td style="font-size: 0.85rem;">{{ report.details|truncatechars:60 }}</td>
+                            <td style="font-size: 0.8rem; color: var(--text-muted);">{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'admin_reports' %}" class="btn btn-danger btn-sm">Review Report</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Recent Audit Logs -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Live Security Audit Stream</span>
+        </h3>
+        <a href="{% url 'admin_audit_logs' %}" class="btn btn-secondary btn-sm">View Full Trail</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Action</th>
+                    <th>User</th>
+                    <th>File Context</th>
+                    <th>Client IP</th>
+                    <th>Event Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                    <tr>
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                        <td>
+                            <span class="mono" style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 600;">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if log.user %}
+                                <span class="user-badge role-{{ log.user.profile.role }}">{{ log.user.username }}</span>
+                            {% else %}
+                                <span style="color: var(--text-dim); font-size: 0.8rem;">Anonymous</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.file.original_name|default:"System" }}</td>
+                        <td class="mono" style="font-size: 0.8rem; color: var(--text-dim);">{{ log.ip_address|default:"127.0.0.1" }}</td>
+                        <td style="font-size: 0.85rem;">{{ log.details }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No security events logged yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

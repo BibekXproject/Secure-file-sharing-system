@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Enterprise Secure File Sharing System | AES-256 Cryptographic Vault{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-tag">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Cryptographic Protection Architecture</span>
+    </div>
+    <h1 class="hero-title">Secure File Sharing System with AES-256 Encryption and 24-Hour Automatic Expiration</h1>
+    <p class="hero-subtitle">
+        A zero-trust cryptographic platform designed for secure file exchange between verified senders and receivers. Built with hardware-accelerated AES-256-GCM authenticated encryption, per-file rotating keys, mandatory 1-day expiration lifecycles, and Google Authenticator TOTP multi-factor authentication for administrators.
+    </p>
+
+    {% if not user.is_authenticated %}
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'sender_login' %}" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Sender Access</span>
+            </a>
+            <a href="{% url 'receiver_login' %}" class="btn btn-secondary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Receiver Access</span>
+            </a>
+            <a href="{% url 'admin_login' %}" class="btn btn-secondary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Admin Gateway</span>
+            </a>
+        </div>
+    {% endif %}
+</section>
+
+<!-- System Role Architecture Cards -->
+<section style="margin-top: 2rem;">
+    <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem; text-align: center;">System Access Gateways</h2>
+    <div class="portal-grid">
+        <!-- Sender Gateway -->
+        <div class="portal-card">
+            <div class="portal-card-icon" style="background-color: rgba(2, 132, 199, 0.15); color: #38bdf8;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13"></path>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </div>
+            <h3>Sender Gateway</h3>
+            <p>
+                Upload any payload to undergo on-the-fly AES-256-GCM symmetric encryption. Configure access permissions (View Only or View and Download), assign specific receivers, generate high-entropy tokens, and enforce strict 24-hour expiration lifecycles.
+            </p>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'sender_login' %}" class="btn btn-primary" style="flex: 1;">Sender Login</a>
+                <a href="{% url 'sender_register' %}" class="btn btn-secondary">Register</a>
+            </div>
+        </div>
+
+        <!-- Receiver Gateway -->
+        <div class="portal-card">
+            <div class="portal-card-icon" style="background-color: rgba(13, 148, 136, 0.15); color: #2dd4bf;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+            </div>
+            <h3>Receiver Gateway</h3>
+            <p>
+                Access and decrypt incoming files shared directly or via secure token links. Verify access rights, decrypt ciphertexts in memory with SHA-256 data integrity validation, inspect personal access audit trails, and report suspicious payloads.
+            </p>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'receiver_login' %}" class="btn btn-primary" style="flex: 1;">Receiver Login</a>
+                <a href="{% url 'receiver_register' %}" class="btn btn-secondary">Register</a>
+            </div>
+        </div>
+
+        <!-- Admin Gateway -->
+        <div class="portal-card">
+            <div class="portal-card-icon" style="background-color: rgba(225, 29, 72, 0.15); color: #fb7185;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h3>Admin Security Portal</h3>
+            <p>
+                Strict two-factor authentication gateway using Google Authenticator TOTP. Monitor user accounts, manage file lifecycle policies, review flagged and reported payloads, block compromised files, and inspect system audit logs.
+            </p>
+            <a href="{% url 'admin_login' %}" class="btn btn-danger btn-block">Admin Security Login</a>
+        </div>
+    </div>
+</section>
+
+<!-- Direct Link Access Bar -->
+<section style="margin-top: 3.5rem;">
+    <div class="card" style="border-left: 4px solid var(--accent-cyan);">
+        <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+            <div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">Have a Secure Share Token?</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Enter a 32-character high-entropy token to decrypt and download your shared file.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); const t = document.getElementById('quick-token').value.trim(); if(t) window.location.href='/share/' + t + '/';" style="display: flex; gap: 0.5rem; flex: 1; max-width: 480px;">
+                <input type="text" id="quick-token" class="form-input mono" placeholder="Paste 32-character share token..." required>
+                <button type="submit" class="btn btn-primary">Access File</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Technical Security Specifications -->
+<section style="margin-top: 3.5rem;">
+    <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem;">Cryptographic Architecture</h2>
+    <div class="card">
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: #38bdf8;">AES-256-GCM Encryption</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Every uploaded file generates a unique 256-bit symmetric key and 96-bit initialization vector. Authenticated Galois/Counter Mode ensures cryptographic confidentiality and bit-level tamper resistance.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: #38bdf8;">24-Hour Expiration Policy</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Files and tokens enforce an automated 1-day validity lifecycle. Once the expiration timestamp is reached, decryption keys become inactive and downloads are rejected.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: #38bdf8;">Google Authenticator TOTP</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Administrative access requires time-based one-time password verification compliant with RFC 6238, using a 30-second rotating HMAC-SHA1 algorithm.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: #38bdf8;">Complete Audit Trail</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Every upload, encryption, token generation, access attempt, decryption event, report, and admin action is recorded with IP address, timestamp, and user context.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

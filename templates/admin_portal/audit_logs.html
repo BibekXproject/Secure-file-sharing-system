@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}System Cryptographic Audit Trail | Admin Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">Enterprise Audit Trail Logs</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Immutable chronological record of all system events: logins, 2FA authorizations, AES uploads, decrypt downloads, and reports.
+        </p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<!-- Filter Bar -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body" style="padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="font-size: 0.875rem; font-weight: 500;">Filter by Event Type:</div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'admin_audit_logs' %}" class="btn btn-sm {% if not current_action %}btn-primary{% else %}btn-secondary{% endif %}">
+                All Events
+            </a>
+            {% for act in actions %}
+                <a href="{% url 'admin_audit_logs' %}?action={{ act }}" class="btn btn-sm {% if current_action == act %}btn-primary{% else %}btn-secondary{% endif %}">
+                    {{ act }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Action</th>
+                    <th>User Actor</th>
+                    <th>File Context</th>
+                    <th>Client IP</th>
+                    <th>User Agent</th>
+                    <th>Event Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">
+                            {{ log.timestamp|date:"Y-m-d H:i:s" }}
+                        </td>
+                        <td>
+                            <span class="mono" style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 600;">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if log.user %}
+                                <span class="user-badge role-{{ log.user.profile.role }}">{{ log.user.username }}</span>
+                            {% else %}
+                                <span style="color: var(--text-dim); font-size: 0.8rem;">Anonymous / Link</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.file %}
+                                <div style="font-weight: 500; font-size: 0.85rem;">{{ log.file.original_name }}</div>
+                            {% else %}
+                                <span style="color: var(--text-dim); font-size: 0.8rem;">System</span>
+                            {% endif %}
+                        </td>
+                        <td class="mono" style="font-size: 0.8rem; color: var(--text-dim);">
+                            {{ log.ip_address|default:"127.0.0.1" }}
+                        </td>
+                        <td style="font-size: 0.75rem; color: var(--text-dim); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ log.user_agent }}">
+                            {{ log.user_agent|default:"Standard Browser" }}
+                        </td>
+                        <td style="font-size: 0.85rem;">
+                            {{ log.details }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            No audit log entries matching criteria.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

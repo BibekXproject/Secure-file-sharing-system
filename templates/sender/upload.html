@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload and Encrypt File | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 1rem auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <h1 style="font-size: 1.6rem;">Upload and Encrypt File</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Files are immediately encrypted using authenticated <strong>AES-256-GCM</strong> symmetric encryption before being written to storage. Original raw files are never stored on the server.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Cryptographic Ingestion Pipeline</span>
+            </h3>
+            <span class="user-badge" style="background-color: rgba(2, 132, 199, 0.15); color: #38bdf8;">AES-256-GCM</span>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <!-- Drag & Drop Dropzone -->
+                <div class="form-group">
+                    <label class="form-label">Select Source File</label>
+                    <div class="file-dropzone" id="file-dropzone">
+                        <div class="file-dropzone-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Click to browse or drag and drop your file here</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Any file type supported. Encryption happens automatically.</div>
+                        <div id="file-selected-info" style="display: none; margin-top: 1rem; padding: 0.6rem; background: var(--bg-card); border-radius: 4px; border: 1px solid var(--border-subtle);">
+                            Selected: <strong id="selected-file-name" style="color: var(--accent-cyan);"></strong> (<span id="selected-file-size"></span>)
+                        </div>
+                    </div>
+                    {{ form.file }}
+                    {% if form.file.errors %}<div class="form-help" style="color: #fb7185;">{{ form.file.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Expiration Duration -->
+                    <div class="form-group">
+                        <label class="form-label">Expiration Period (Hours)</label>
+                        {{ form.expiry_hours }}
+                        <div class="form-help">Default: 24 hours (1 day). File expires and locks automatically.</div>
+                    </div>
+
+                    <!-- Permission -->
+                    <div class="form-group">
+                        <label class="form-label">Receiver Access Rights</label>
+                        {{ form.permission }}
+                        <div class="form-help">View and Download or View Only restriction.</div>
+                    </div>
+                </div>
+
+                <!-- Target Receiver Assignment (Optional) -->
+                <div class="form-group">
+                    <label class="form-label">Target Receiver Account (Optional)</label>
+                    {{ form.share_with_receiver }}
+                    <div class="form-help">Assign directly to a registered receiver or leave blank for a shareable link.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Target Notification Email (Optional)</label>
+                    {{ form.receiver_email }}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Optional Link Password -->
+                    <div class="form-group">
+                        <label class="form-label">Optional Link Passkey</label>
+                        {{ form.access_password }}
+                        <div class="form-help">Extra password required to unlock before decryption.</div>
+                    </div>
+
+                    <!-- Max Downloads -->
+                    <div class="form-group">
+                        <label class="form-label">Max Downloads Limit</label>
+                        {{ form.max_downloads }}
+                        <div class="form-help">Enter 0 for unlimited downloads until the 24-hour expiration.</div>
+                    </div>
+                </div>
+
+                <div style="background-color: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25); border-radius: 4px; padding: 0.85rem; margin-bottom: 1.5rem; font-size: 0.85rem;">
+                    <div style="font-weight: 600; color: #38bdf8; margin-bottom: 0.25rem;">Cryptographic Assurance:</div>
+                    <ul style="padding-left: 1.25rem; color: var(--text-muted); font-size: 0.8rem;">
+                        <li>File is encrypted in-memory with a freshly generated 256-bit AES key.</li>
+                        <li>SHA-256 integrity hash is computed to verify data integrity upon receipt.</li>
+                        <li>Expiration is set to 24 hours from ingestion timestamp.</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Encrypt and Generate Secure Link</span>
+                    </button>
+                    <a href="{% url 'sender_dashboard' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

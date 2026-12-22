@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Receiver Dashboard | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">Received Files Portal</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Access files shared with your account. Validate access rights, decrypt AES-256 ciphertexts, and review your cryptographic audit trail.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{% url 'receiver_activity_logs' %}" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Personal Audit Trail</span>
+        </a>
+    </div>
+</div>
+
+<!-- Token Entry Box -->
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent-teal);">
+    <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+        <div>
+            <div style="font-weight: 600; font-size: 1.05rem; margin-bottom: 0.2rem;">Have a Direct Share Token?</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">If a sender provided you with a 32-character token link, paste it below to decrypt:</div>
+        </div>
+        <form onsubmit="event.preventDefault(); const t = document.getElementById('rcv-token').value.trim(); if(t) window.location.href='/share/' + t + '/';" style="display: flex; gap: 0.5rem; flex: 1; max-width: 480px;">
+            <input type="text" id="rcv-token" class="form-input mono" placeholder="Paste share token here..." required>
+            <button type="submit" class="btn btn-primary" style="background-color: var(--accent-teal); border-color: var(--accent-teal);">
+                Access File
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Assigned Files Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Files Shared with You</span>
+        </h3>
+        <span class="status-badge" style="background: rgba(13, 148, 136, 0.15); border: 1px solid rgba(13, 148, 136, 0.3); color: #2dd4bf;">
+            {{ active_shares_count }} Active
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Sender</th>
+                    <th>Size</th>
+                    <th>Permissions</th>
+                    <th>Time Remaining</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for share in shares %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: #ffffff;">{{ share.file.original_name }}</div>
+                            <div class="mono" style="font-size: 0.75rem; color: var(--text-dim);">AES-256-GCM</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 500;">{{ share.file.sender.username }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ share.file.sender.email }}</div>
+                        </td>
+                        <td>{{ share.file.formatted_size }}</td>
+                        <td>
+                            <span class="status-badge" style="background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.3); color: #38bdf8;">
+                                {{ share.get_permission_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if share.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active" data-expires-at="{{ share.expires_at|date:'c' }}">
+                                    {{ share.time_remaining_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if share.file.is_blocked %}
+                                <span class="status-badge status-blocked">Blocked</span>
+                            {% elif share.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active">Ready to Decrypt</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'access_shared_file' token=share.share_token %}" class="btn btn-primary btn-sm" style="background-color: var(--accent-teal); border-color: var(--accent-teal);">
+                                    Inspect / Decrypt
+                                </a>
+                                {% if share.can_download %}
+                                    <a href="{% url 'download_file' token=share.share_token %}" class="btn btn-secondary btn-sm" title="Direct Download">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="7 10 12 15 17 10"></polyline>
+                                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg>
+                                        <span>Download</span>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            No direct files currently assigned to your account. You can also access files using the token box above.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Link Expired | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 3rem auto;">
+    <div class="card" style="border-top: 3px solid var(--accent-amber);">
+        <div class="card-header" style="background-color: rgba(217, 119, 6, 0.08);">
+            <h2 class="card-title" style="color: #fcd34d;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 14 14"></polyline>
+                </svg>
+                <span>Share Link Validity Expired</span>
+            </h2>
+        </div>
+        <div class="card-body">
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem;">This file share link has expired</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Target Payload: <strong style="color: var(--text-main);">{{ file.original_name }}</strong>
+            </p>
+            <div style="background-color: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.3); border-radius: 4px; padding: 0.85rem; font-size: 0.85rem; color: #fde68a; margin-bottom: 1.5rem;">
+                <strong>24-Hour Security Policy:</strong> In accordance with cryptographic data-retention standards, shared files are automatically invalidated after their 1-day expiration timeframe (Expired at {{ share.expires_at|date:"Y-m-d H:i:s" }} UTC).
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem;">
+                To decrypt and download this file, please reach out to the sender (<strong>{{ file.sender.username }}</strong>) and request a new secure link.
+            </p>
+            <a href="{% url 'home' %}" class="btn btn-secondary btn-block">Return to Security Gateway</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

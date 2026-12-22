@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management | Admin Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">User Account and Role Administration</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Review all registered senders, receivers, and administrators. Manage activation states and 2FA status.
+        </p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email Address</th>
+                    <th>Assigned Role</th>
+                    <th>2FA (TOTP) Status</th>
+                    <th>Date Joined</th>
+                    <th>Account Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: #ffffff;">{{ u.username }}</div>
+                            {% if u.is_superuser %}
+                                <span class="mono" style="font-size: 0.75rem; color: #fb7185;">Superuser</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.email }}</td>
+                        <td>
+                            <span class="user-badge role-{{ u.profile.role }}">
+                                {{ u.profile.get_role_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if u.profile.is_totp_enabled %}
+                                <span class="status-badge status-active">Enrolled (TOTP)</span>
+                            {% else %}
+                                <span class="status-badge status-expired">Not Enrolled</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ u.date_joined|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="status-badge status-active">Active</span>
+                            {% else %}
+                                <span class="status-badge status-blocked">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u != user %}
+                                <form method="post" action="{% url 'admin_toggle_user_status' user_id=u.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    {% if u.is_active %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                    {% endif %}
+                                </form>
+                            {% else %}
+                                <span style="font-size: 0.8rem; color: var(--text-dim);">Current Admin</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">No users found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

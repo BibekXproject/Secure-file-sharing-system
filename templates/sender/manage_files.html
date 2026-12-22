@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Shared Files | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.6rem;">Manage Encrypted Files</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Review uploaded payloads, revoke links, monitor expirations, and remove files.</p>
+    </div>
+    <a href="{% url 'upload_file' %}" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Upload New File</span>
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>File Details</th>
+                    <th>Size</th>
+                    <th>Cryptographic Hash (SHA-256)</th>
+                    <th>Uploaded</th>
+                    <th>Time Remaining</th>
+                    <th>Share Links</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: #ffffff;">{{ file.original_name }}</div>
+                            <div class="mono" style="font-size: 0.75rem; color: var(--text-dim);">Cipher: {{ file.encryption_algorithm }}</div>
+                        </td>
+                        <td>{{ file.formatted_size }}</td>
+                        <td>
+                            <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);" title="{{ file.sha256_hash }}">
+                                {{ file.sha256_hash|slice:":12" }}...{{ file.sha256_hash|slice:"-8:" }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ file.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if file.is_blocked %}
+                                <span class="status-badge status-blocked">Blocked by Admin</span>
+                            {% elif file.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active" data-expires-at="{{ file.expires_at|date:'c' }}">
+                                    {{ file.time_remaining_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge" style="background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.25); color: #38bdf8;">
+                                {{ file.shares.count }} link(s)
+                            </span>
+                        </td>
+                        <td>
+                            {% if file.is_blocked %}
+                                <span class="status-badge status-blocked">Blocked</span>
+                            {% elif file.is_expired %}
+                                <span class="status-badge status-expired">Expired</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.4rem;">
+                                <a href="{% url 'sender_file_detail' file_id=file.id %}" class="btn btn-secondary btn-sm">
+                                    Manage
+                                </a>
+                                <form method="post" action="{% url 'delete_file' file_id=file.id %}" onsubmit="return confirm('Permanently remove this file and revoke all active share links?');" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete file">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            No shared files found. <a href="{% url 'upload_file' %}">Upload and encrypt your first file</a>.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

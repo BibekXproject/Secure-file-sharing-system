@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Sender Login | Secure File Sharing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 2rem auto;">
+    <div class="card">
+        <div class="card-header" style="background-color: rgba(2, 132, 199, 0.08);">
+            <h2 class="card-title" style="color: #38bdf8;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13"></path>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span>Sender Authentication Portal</span>
+            </h2>
+        </div>
+        <div class="card-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                Sign in with your Sender credentials to upload files, encrypt payloads with AES-256, and manage active secure links.
+            </p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    {{ form.username }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    {{ form.password }}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In as Sender</button>
+            </form>
+        </div>
+        <div class="card-footer" style="justify-content: center; font-size: 0.85rem;">
+            <span>Need a sender account? <a href="{% url 'sender_register' %}">Register here</a></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
