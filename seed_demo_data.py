@@ -20,7 +20,7 @@ def seed():
 
     # 1. Admin User
     admin_user, created = User.objects.get_or_create(username='admin', defaults={'email': 'admin@securevault.local', 'is_staff': True, 'is_superuser': True})
-    admin_user.set_password('admin123')
+    admin_user.set_password('admin')
     admin_user.save()
     admin_profile, _ = UserProfile.objects.get_or_create(user=admin_user)
     admin_profile.role = UserProfile.ROLE_ADMIN
@@ -28,25 +28,25 @@ def seed():
         admin_profile.totp_secret = generate_totp_secret()
         admin_profile.is_totp_enabled = True
     admin_profile.save()
-    print(f"Admin User: 'admin' / 'admin123' (TOTP Secret: {admin_profile.totp_secret})")
+    print(f"Admin User: 'admin' / 'admin' (TOTP Secret: {admin_profile.totp_secret})")
 
     # 2. Sender User
-    sender_user, created = User.objects.get_or_create(username='sender_alice', defaults={'email': 'alice@organization.com'})
+    sender_user, created = User.objects.get_or_create(username='sender', defaults={'email': 'alice@organization.com'})
     sender_user.set_password('SenderPass123!')
     sender_user.save()
     sender_profile, _ = UserProfile.objects.get_or_create(user=sender_user)
     sender_profile.role = UserProfile.ROLE_SENDER
     sender_profile.save()
-    print("Sender User: 'sender_alice' / 'SenderPass123!'")
+    print("Sender User: 'sender' / 'SenderPass123!'")
 
     # 3. Receiver User
-    receiver_user, created = User.objects.get_or_create(username='receiver_bob', defaults={'email': 'bob@organization.com'})
+    receiver_user, created = User.objects.get_or_create(username='receiver', defaults={'email': 'bob@organization.com'})
     receiver_user.set_password('ReceiverPass123!')
     receiver_user.save()
     receiver_profile, _ = UserProfile.objects.get_or_create(user=receiver_user)
     receiver_profile.role = UserProfile.ROLE_RECEIVER
     receiver_profile.save()
-    print("Receiver User: 'receiver_bob' / 'ReceiverPass123!'")
+    print("Receiver User: 'receiver' / 'ReceiverPass123!'")
 
     # 4. Create an AES-256 Encrypted Sample File
     raw_payload = b"CONFIDENTIAL FINANCIAL AUDIT AND COMPLIANCE REPORT 2026\nProtected under AES-256-GCM symmetric encryption.\nIntegrity guaranteed."
